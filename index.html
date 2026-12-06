@@ -464,13 +464,8 @@ function drawFx(dt, domeOn){
   if(domeOn<=0) return;
   const [cx,cy] = plateToScreen(DOME.u, DOME.v, .55); const z=U.uZoom.value;
   const rx = DOME.ru*rect.w*z, ry = DOME.rv*rect.h*z;
-  // dome: a faint shell, brighter rim
+  // (static dome shell removed — only the threat hits flash on the shield)
   c.save(); c.globalAlpha = domeOn;
-  const g = c.createRadialGradient(cx,cy,ry*.2,cx,cy,Math.max(rx,ry));
-  g.addColorStop(0,'rgba(110,151,255,0)'); g.addColorStop(.86,'rgba(110,151,255,.04)'); g.addColorStop(1,'rgba(110,151,255,.12)');
-  c.fillStyle=g; c.beginPath(); c.ellipse(cx,cy,rx,ry,0,Math.PI,0); c.ellipse(cx,cy,rx,ry*.32,0,0,Math.PI,false); c.fill();
-  c.lineWidth=1; c.strokeStyle='rgba(37,86,224,.28)'; c.setLineDash([2,5]);
-  c.beginPath(); c.ellipse(cx,cy,rx,ry,0,Math.PI,0); c.stroke(); c.setLineDash([]);
   // threats
   threats.forEach(T=>{
     T.t += dt;
