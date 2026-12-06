@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nimble Technology — IT that moves</title>
+<meta name="description" content="Managed IT that moves fast, with automation that pays you back. Based in Eastbourne, supporting businesses across Sussex and the South East.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700&family=DM+Mono&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE   calm, premium, technical — an architect's model of a client's business, lit by the network Nimble runs.
+IDEA    Umbel's model-city hero, rebuilt for Nimble: a floating white scale model of a British business quarter.
+PICTURE one plate in three passes (base, lit, data) driven by a shader: parallax from depth, blue light along the routes.
+COLOUR  Umbel's warm paper ground; Nimble navy ink, Nimble blue light, coral only for blocked threats.
+TYPE    Syne 700 headline (as Umbel), Inter body (Nimble's own), DM Mono for readouts.
+*/
+:root{
+  --ground:#f3eee9; --ground-2:#e9e2dc;
+  --ink:#0d1b2a; --ink-80:rgb(13 27 42/.8); --ink-60:rgb(13 27 42/.6); --ink-45:rgb(13 27 42/.45); --ink-34:rgb(13 27 42/.34); --ink-12:rgb(13 27 42/.12); --ink-08:rgb(13 27 42/.08);
+  --accent:#2556e0; --accent-hi:#6e97ff; --coral:#ff6b4a; --amber:#ffb627;
+  --glass:rgb(250 247 244/.52); --glass-line:rgb(255 255 255/.7);
+  --f-display:"Syne","Inter",sans-serif; --f-text:"Inter",system-ui,sans-serif; --f-mono:"DM Mono",ui-monospace,monospace;
+  --ease:cubic-bezier(.16,1,.3,1); --ease-h:cubic-bezier(.2,0,0,1);
+}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+@media (max-width:1920px){html{font-size:.833333vw}}
+@media (max-width:1440px){html{font-size:1.111111vw}}
+@media (max-width:1023.98px){html{font-size:max(1.5625vw,12px)}}
+@media (max-width:639.98px){html{font-size:min(4.444444vw,18px)}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--ground);color:var(--ink);font-family:var(--f-text);font-size:1rem;line-height:1.35;-webkit-font-smoothing:antialiased;overflow:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+canvas{display:block}
+.mono{font-family:var(--f-mono);font-size:max(.75rem,11px);letter-spacing:.2em;text-transform:uppercase;font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);vertical-align:middle}
+.w{display:inline-block;white-space:nowrap}.l{display:inline-block;will-change:transform,filter,opacity}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#loader{position:fixed;inset:0;z-index:100;background:var(--ground);display:grid;place-items:center}
+#loader .lw{display:grid;justify-items:center;gap:1.75rem}
+#loader svg{width:6rem;height:6rem;overflow:visible}
+#loader .pct{font-family:var(--f-display);font-weight:600;font-size:3.25rem;letter-spacing:-.04em;line-height:.9;font-variant-numeric:tabular-nums;min-width:4ch;text-align:center}
+#loader .pct small{font-size:.4em;color:var(--ink-45);margin-left:.1em;letter-spacing:0}
+#loader .cap{color:var(--ink-45);letter-spacing:.42em}
+#loader .track{width:12rem;height:1px;background:var(--ink-12);position:relative}
+#loader .track i{position:absolute;inset:0;background:var(--accent);transform-origin:0 50%;transform:scaleX(0)}
+</style>
+<div id="loader" aria-hidden="true">
+  <div class="lw">
+    <svg viewBox="0 0 100 100" id="loadMark"></svg>
+    <div class="pct"><span id="pctN">0</span><small>%</small></div>
+    <div class="track"><i id="pctBar"></i></div>
+    <div class="mono cap">Nimble · securing the network</div>
+  </div>
+</div>
+
+<style>
+.nav{position:fixed;inset:1.25rem 1.5rem auto;z-index:50;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.nav>*{pointer-events:auto}
+.pill{background:var(--glass);border:1px solid var(--glass-line);box-shadow:0 1px 0 rgb(255 255 255/.5) inset,0 10px 30px -18px rgb(13 27 42/.35);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border-radius:999px}
+.brand{display:flex;align-items:center;gap:.15rem;height:3rem;padding:0 1.2rem 0 .95rem}
+.brand svg{width:1.55rem;height:1.55rem}
+.brand b{font-family:var(--f-display);font-weight:700;font-size:1.3rem;letter-spacing:-.03em}
+.brand b i{font-style:normal;position:relative}
+.links{display:flex;gap:.25rem;padding:.3rem;height:3rem;align-items:center}
+.links a{position:relative;padding:.55rem 1.05rem;border-radius:999px;font-size:.875rem;font-weight:500;color:var(--ink-80);transition:color .15s var(--ease-h);isolation:isolate}
+.links a:hover{color:var(--ink)}
+.links a::before{content:"";position:absolute;inset:0;border-radius:inherit;background:rgb(255 255 255/.7);opacity:0;transform:scale(.9);transition:opacity .15s var(--ease-h),transform .25s var(--ease);z-index:-1}
+.links a:hover::before{opacity:1;transform:none}
+.links .live{display:inline-flex;align-items:center;gap:.45rem}
+.btn{position:relative;display:inline-flex;align-items:center;gap:1rem;height:3rem;padding:0 .3rem 0 1.4rem;border-radius:999px;background:var(--ink);color:var(--ground);font-weight:500;font-size:.9rem;overflow:hidden;isolation:isolate;white-space:nowrap}
+.btn::before{content:"";position:absolute;inset:0;background:var(--accent);transform:scaleX(0);transform-origin:0 50%;transition:transform .55s var(--ease);z-index:-1}
+.btn:hover::before{transform:scaleX(1)}
+.btn .sq{width:2.4rem;height:2.4rem;border-radius:999px;background:var(--ground);color:var(--ink);display:grid;place-items:center;transition:transform .35s var(--ease)}
+.btn:hover .sq{transform:translateX(3px)}
+.btn .sq svg{width:.9rem;height:.9rem}
+.btn:focus-visible,.links a:focus-visible,.ul:focus-visible,.brand:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media (max-width:860px){.links{display:none}.nav .btn{height:2.75rem}}
+</style>
+<header class="nav" id="nav">
+  <a href="https://www.nimbletek.co.uk/" class="brand pill" aria-label="Nimble Technology home">
+    <svg viewBox="0 0 40 40" aria-hidden="true" id="brandMark"></svg>
+    <b><i>imble</i></b>
+  </a>
+  <nav class="links pill" aria-label="Primary">
+    <a href="https://www.nimbletek.co.uk/services-overview/">Services</a>
+    <a href="https://www.nimbletek.co.uk/it-support-recruitment-agencies/">Industries</a>
+    <a href="https://www.nimbletek.co.uk/driving-business-efficiencies/" class="live"><span class="dot"></span>Automate</a>
+    <a href="https://www.nimbletek.co.uk/about-us/">About</a>
+  </nav>
+  <a href="https://bookings.cloud.microsoft/book/NimbleTechnologyBooking@nimbletek.co.uk/" class="btn">Let's talk <span class="sq"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+</header>
+
+<style>
+.hero{position:relative;height:100vh;height:100svh;overflow:hidden;background:#d9cfc7}
+.hero .stage{position:absolute;inset:0;transform-origin:50% 40%}
+.hero canvas.gl{position:absolute;inset:0;width:100%;height:100%}
+#glFront{z-index:3;pointer-events:none}
+#fx{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
+.hero .fallback{position:absolute;inset:0;display:none;background:url(assets/plate-lit.webp) 50% 11.5vh/max(100%,152vh) auto no-repeat,linear-gradient(90deg,#efe3d9,#e2d7ce 30%,#cbc1bb 70%,#bfb6b2)}
+.no-gl .hero .fallback{display:block}
+.hl{position:absolute;z-index:2;left:2.2rem;top:8.4rem;font-family:var(--f-display);font-weight:700;font-size:min(10.71vw,18.76vh);line-height:.8;letter-spacing:-.06em;color:var(--ink);pointer-events:none;white-space:nowrap}
+.hl .dim{color:var(--ink-34)}
+.hl .stop{color:var(--accent)}
+.hero .eyebrow{position:absolute;z-index:5;left:2.75rem;top:6rem;display:flex;align-items:center;gap:.7rem;color:var(--ink-80)}
+.hero .foot{position:absolute;z-index:6;left:2.75rem;right:2.75rem;bottom:2.25rem;display:flex;align-items:flex-end;justify-content:space-between;gap:2rem;pointer-events:none}
+.hero .foot>*{pointer-events:auto}
+.hero .lead{max-width:25rem}
+.hero .lead p{font-size:1.125rem;line-height:1.3;color:var(--ink-80);margin-bottom:1.5rem;letter-spacing:-.005em}
+.hero .lead p b{font-weight:500;color:var(--ink)}
+.hero .ctas{display:flex;gap:1.1rem;align-items:center;flex-wrap:wrap}
+.ul{font-size:.9rem;font-weight:500;text-decoration:underline;text-underline-offset:.3em;text-decoration-thickness:1px;text-decoration-color:var(--ink-45);transition:text-decoration-color .15s var(--ease-h)}
+.ul:hover{text-decoration-color:var(--ink)}
+.hud{display:grid;justify-items:end;gap:.55rem;color:var(--ink-60);text-align:right}
+.hud .row{display:flex;gap:1.5rem}
+.hud b{color:var(--ink);font-weight:400}
+/* anchored widgets */
+.wg{position:absolute;z-index:5;left:0;top:0;will-change:transform;opacity:0}
+.wg .pin{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px rgb(255 255 255/.85),0 0 18px 4px rgb(37 86 224/.45)}
+.wg .ring{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;border:1px solid var(--accent)}
+.wg .lead-line{position:absolute;left:0;top:0;height:1px;background:linear-gradient(90deg,var(--accent),rgb(13 27 42/.35));transform-origin:0 50%}
+.wg.sec .pin{background:var(--accent)}
+.card-g{position:absolute;padding:.85rem;border-radius:1.15rem;background:rgb(250 247 244/.55);border:1px solid rgb(255 255 255/.75);box-shadow:0 1px 0 rgb(255 255 255/.6) inset,0 24px 50px -28px rgb(13 27 42/.45);backdrop-filter:blur(16px) saturate(1.25);-webkit-backdrop-filter:blur(16px) saturate(1.25)}
+.card-g .k{display:flex;align-items:center;justify-content:space-between;gap:1rem;color:var(--ink-60);margin-bottom:.6rem;font-size:max(.68rem,10px);letter-spacing:.18em}
+.card-g .k .rec{display:inline-flex;align-items:center;gap:.4rem;color:var(--ink)}
+.card-g .k .rec i{width:6px;height:6px;border-radius:50%;background:var(--coral)}
+.card-g .big{font-family:var(--f-display);font-weight:600;font-size:2.4rem;letter-spacing:-.05em;line-height:.85;font-variant-numeric:tabular-nums}
+.card-g .big small{font-size:.42em;letter-spacing:-.02em;color:var(--ink-60);margin-left:.15em}
+.card-g .sub{font-size:.8rem;color:var(--ink-60);margin-top:.45rem;line-height:1.25}
+.w-desk .card-g{width:max(17.5rem,236px)}
+.log{display:grid;gap:.35rem;font-size:.78rem;line-height:1.2}
+.log li{list-style:none;display:grid;grid-template-columns:auto auto 1fr auto;gap:.55rem;align-items:center;padding:.45rem .55rem;border-radius:.6rem;background:rgb(255 255 255/.55);border:1px solid rgb(255 255 255/.8)}
+.log .t{font-family:var(--f-mono);color:var(--ink-45);font-size:.7rem}
+.log .src{font-family:var(--f-mono);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;padding:.12rem .35rem;border-radius:.35rem;background:rgb(37 86 224/.1);color:var(--accent)}
+.log .src.fix{background:rgb(255 182 39/.18);color:#92400e}
+.log .tx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-80)}
+.log .ok{color:var(--accent);font-weight:600}
+.w-sec .card-g{width:max(14rem,190px);display:grid;grid-template-columns:auto 1fr;gap:.85rem;align-items:center}
+.w-sec svg{width:4.2rem;height:4.2rem}
+.w-sec .k{grid-column:1/-1;margin-bottom:0}
+.w-auto .card-g{width:max(14.5rem,200px)}
+.w-auto svg{width:100%;height:2.2rem;margin-top:.55rem;overflow:visible}
+@media (max-width:860px){
+  .hl{left:1.25rem;top:7.2rem;font-size:min(19vw,13vh)}
+  .hero .eyebrow{left:1.35rem;top:5.4rem}
+  .hero .eyebrow .x{display:none}
+  .hero .foot{left:1.35rem;right:1.35rem;bottom:1.5rem}
+  .hud{display:none}
+  .w-desk{display:none}
+}
+@media (max-width:640px){.hl{white-space:normal;font-size:21vw;line-height:.86;top:6.6rem;right:1rem}.hl .ln3{display:block}.wg{display:none!important}.hero .lead p{font-size:1rem}}
+</style>
+<main>
+  <section class="hero" id="hero" aria-label="Nimble Technology">
+    <div class="stage" id="stage">
+      <div class="fallback"></div>
+      <canvas class="gl" id="glBack" aria-hidden="true"></canvas>
+      <h1 class="hl" id="hl" aria-label="IT that moves.">
+        <span data-split>IT</span> <span class="dim" data-split>that</span> <span class="ln3"><span data-split>moves</span><span class="stop" data-split>.</span></span>
+      </h1>
+      <canvas class="gl" id="glFront" aria-hidden="true"></canvas>
+      <canvas id="fx" aria-hidden="true"></canvas>
+
+      <div class="wg w-desk" id="wDesk" data-u=".578" data-v=".62" data-o="8.18,-17.41" data-op="-11,5">
+        <i class="ring"></i><i class="pin"></i><i class="lead-line"></i>
+        <div class="card-g">
+          <div class="k mono"><span class="rec"><i></i>IT Support</span><span>Raised in Teams</span></div>
+          <ul class="log" id="log"></ul>
+        </div>
+      </div>
+      <div class="wg w-sec sec" id="wSec" data-u=".568" data-v=".30" data-o="6.28,-12.17" data-op="0,0">
+        <i class="ring"></i><i class="pin"></i><i class="lead-line"></i>
+        <div class="card-g">
+          <div class="k mono"><span>Cyber security</span><span>24/7</span></div>
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="27" fill="none" stroke="rgb(13 27 42/.1)" stroke-width="4"/>
+            <g id="secSegs"></g>
+          </svg>
+          <div><div class="big"><span id="secN">0</span><small>/8</small></div><div class="sub">security layers active, AI and human-led MDR</div></div>
+        </div>
+      </div>
+      <div class="wg w-auto" id="wAuto" data-u="0.282" data-v="0.419" data-o="-2.69,-15.44" data-op="0,0">
+        <i class="ring"></i><i class="pin"></i><i class="lead-line"></i>
+        <div class="card-g">
+          <div class="k mono"><span>Business automation</span><span>10 staff</span></div>
+          <div class="big"><span id="hrsN">0</span><small>hrs</small></div>
+          <svg viewBox="0 0 200 36" preserveAspectRatio="none" aria-hidden="true"><path id="spk" fill="none" stroke="var(--accent)" stroke-width="1.5" vector-effect="non-scaling-stroke"/><path id="spkF" fill="url(#sg)" opacity=".5"/><defs><linearGradient id="sg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2556e0" stop-opacity=".35"/><stop offset="1" stop-color="#2556e0" stop-opacity="0"/></linearGradient></defs></svg>
+          <div class="sub">a year lost waiting on IT. We engineer it out.</div>
+        </div>
+      </div>
+
+      <div class="eyebrow mono" data-in="eb"><span class="dot"></span>Managed IT<span class="x"> · Cyber Security · Business Automation</span></div>
+      <div class="foot">
+        <div class="lead">
+          <p data-in="lead">Managed IT that moves fast, with <b>automation that pays you back</b>. Based in Eastbourne, supporting businesses across Sussex and the South East.</p>
+          <div class="ctas" data-in="cta">
+            <a href="https://cybersurvey.nimbletek.co.uk/darren-flqj7f2p" class="btn">Take the 5-Minute Health Check <span class="sq"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+            <a href="https://bookings.cloud.microsoft/book/NimbleTechnologyBooking@nimbletek.co.uk/" class="ul">Let's talk smarter tech savings</a>
+          </div>
+        </div>
+        <div class="hud mono" data-in="hud">
+          <div class="row"><span>Your technology</span><b>Our accountability</b></div>
+          <div class="row"><span>Accredited</span><b>Cyber Essentials · ISO 27001 · ISO 9001</b></div>
+          <div class="row"><span>Network</span><b id="hudNet">booting</b></div>
+          <div class="row" style="color:var(--ink-45)">Move to light the lines · click to pulse</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* failsafe: if the module never boots, show the still page */
+(()=>{const H=document.documentElement;try{const c=document.createElement('canvas');if(!(c.getContext('webgl2')||c.getContext('webgl')))H.classList.add('no-gl')}catch(e){H.classList.add('no-gl')}
+setTimeout(()=>{if(!window.__booted){H.classList.add('no-gl');const L=document.getElementById('loader');if(L)L.remove();document.querySelectorAll('[data-in],.wg,.l').forEach(e=>{e.style.opacity=1});}},10000)})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s, r=document) => r.querySelector(s), $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const clamp = (x,a,b) => Math.min(b, Math.max(a, x));
+const EASE = 'expo.out';
+const PHONE = () => innerWidth/innerHeight < .9 || innerWidth <= 640;
+
+/* ── Nimble mark: the N drawn as four parallel lines (as their logo) ── */
+function nMark(svg, sw){
+  const ns='http://www.w3.org/2000/svg', paths=[];
+  for(let i=0;i<4;i++){
+    const o=i*2.6;
+    const p=document.createElementNS(ns,'path');
+    p.setAttribute('d',`M${6+o} 34 V${12-o*.2} Q${6+o} ${6+o*.4} ${11+o*.6} ${9.5+o*.2} L${27-o*.6} ${30-o*.2} Q${32-o} ${33.5-o*.4} ${32-o} ${27+o*.2} V${6}`);
+    p.setAttribute('fill','none'); p.setAttribute('stroke',i%2?'#6e97ff':'#2556e0'); p.setAttribute('stroke-width',sw); p.setAttribute('stroke-linecap','round'); p.setAttribute('stroke-linejoin','round');
+    svg.appendChild(p); paths.push(p);
+  }
+  const d=document.createElementNS(ns,'circle'); d.setAttribute('cx',37.5); d.setAttribute('cy',8); d.setAttribute('r',2.4); d.setAttribute('fill','#2556e0'); svg.appendChild(d);
+  return {paths, dot:d};
+}
+nMark($('#brandMark'), 1.5);
+const LM = (()=>{ const s=$('#loadMark'); s.setAttribute('viewBox','0 0 40 40'); return nMark(s, 1.3); })();
+LM.paths.forEach(p=>{ const L=p.getTotalLength(); p.style.strokeDasharray=L; p.style.strokeDashoffset=L; });
+LM.dot.style.transformOrigin='37.5px 8px'; LM.dot.style.transform='scale(0)';
+
+/* ── split headline letters ── */
+function splitLetters(el){ const t=el.textContent; el.textContent=''; [...t].forEach(ch=>{ const l=document.createElement('span'); l.className='l'; l.textContent=ch; l.setAttribute('aria-hidden','true'); el.appendChild(l); }); return $$('.l', el); }
+const heroLetters = $$('#hl [data-split]').map(splitLetters);
+
+/* ═════════ PLATE ═════════ */
+const IMG_AR = 3523/2313;
+const HUB = [0.528, 0.58];          // the network hub on the plate (station / plaza)
+const PLATE_Y = 0.10;              // plate top, as a share of the hero height
+const hero = $('#hero');
+const U = {
+  tBase:{value:null}, tLit:{value:null}, tData:{value:null},
+  uRes:{value:new THREE.Vector2()}, uRect:{value:new THREE.Vector4()},
+  uTilt:{value:new THREE.Vector2()}, uPtr:{value:new THREE.Vector2()},
+  uTime:{value:0}, uBoot:{value:0}, uZoom:{value:1.06}, uAspect:{value:IMG_AR},
+  uHub:{value:new THREE.Vector2(HUB[0],HUB[1])},
+  uTrail:{value:Array.from({length:14},()=>new THREE.Vector3())},
+  uRip:{value:Array.from({length:4},()=>new THREE.Vector4())},
+  uBlue:{value:new THREE.Vector3(.16,.36,1.0)},
+  uLayer:{value:0}
+};
+const vert = `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`;
+const frag = `
+precision highp float;
+uniform sampler2D tBase,tLit,tData;
+uniform vec2 uRes,uTilt,uPtr,uHub; uniform vec4 uRect;
+uniform float uTime,uBoot,uZoom,uAspect,uLayer;
+uniform vec3 uTrail[14]; uniform vec4 uRip[4]; uniform vec3 uBlue;
+float hash(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
+vec4 D(vec2 uv){ return texture2D(tData, clamp(uv,vec2(.0005),vec2(.9995))); }
+void main(){
+  vec2 p = vec2(gl_FragCoord.x, uRes.y-gl_FragCoord.y);
+  vec2 uv = (p-uRect.xy)/uRect.zw;
+  uv = uHub + (uv-uHub)/uZoom;
+  // parallax from depth, two refinement steps
+  vec2 off = uTilt*.018;
+  float d0 = D(uv).r; vec2 uv1 = uv - off*(d0-.5);
+  float d1 = D(uv1).r; vec2 uv2 = uv - off*(d1-.5);
+  vec4 dat = D(uv2);
+  float mask = dat.g;
+  if(uLayer>.5 && mask<.004){ gl_FragColor=vec4(0.); return; }
+  vec2 suv = clamp(uv2,vec2(.0005),vec2(.9995));
+  vec3 base = texture2D(tBase,suv).rgb, lit = texture2D(tLit,suv).rgb;
+  vec2 q = vec2(uv2.x*uAspect,uv2.y), hub = vec2(uHub.x*uAspect,uHub.y);
+  float r = length(q-hub);
+  // boot: light switches on outward from the hub
+  float R = uBoot*2.0;
+  float on = smoothstep(R, R-.24, r);
+  float band = exp(-pow((r-R)/.03,2.))*step(.001,uBoot)*(1.-smoothstep(.96,1.,uBoot));
+  vec3 col = mix(base, lit, on*.88);
+  float glow = dat.b;
+  // pulses travelling outward along every route
+  float f = fract(r*6.0 - uTime*.30);
+  float pulse = smoothstep(0.,.04,f)*(1.-smoothstep(.04,.24,f));
+  // pointer trail
+  float cl = 0.;
+  for(int i=0;i<14;i++){ vec3 t=uTrail[i]; vec2 dd=q-vec2(t.x*uAspect,t.y); cl += t.z*exp(-dot(dd,dd)/.005); }
+  cl = min(cl,1.3);
+  // click ripples
+  float rip=0., ripG=0.;
+  for(int i=0;i<4;i++){ vec4 K=uRip[i]; if(K.w<=0.) continue; float rr=length(q-vec2(K.x*uAspect,K.y)); float rad=K.z*.62; float fade=(1.-smoothstep(0.,1.7,K.z))*K.w; rip+=exp(-pow((rr-rad)/.028,2.))*fade; ripG+=exp(-pow((rr-rad)/.09,2.))*fade; }
+  float em = glow*(on*(.14+pulse*.85)+cl*.85+rip*1.5) + band*(.1+glow*.9);
+  em = em/(1.+em*.9);
+  col += uBlue*em*(1.-.35*smoothstep(.7,1.,dot(col,vec3(.2126,.7152,.0722))));
+  col += vec3(.03,.05,.14)*ripG*.5*(1.-mask*.4);
+  // relight toward the pointer from depth normals
+  float e = 1.6/1024.;
+  vec2 gr = clamp(vec2(D(uv2+vec2(e,0.)).r-D(uv2-vec2(e,0.)).r, D(uv2+vec2(0.,e)).r-D(uv2-vec2(0.,e)).r), vec2(-.006), vec2(.006));
+  vec3 N = normalize(vec3(-gr.x*26., gr.y*26., 1.)), L = normalize(vec3(uPtr.x*1.4,-uPtr.y*1.4,1.));
+  col *= 1. + (dot(N,L)-L.z)*.45*smoothstep(.2,.8,mask);
+  // grade: cool shadows, warm highlights, a touch of contrast
+  col += (hash(p+fract(uTime*7.)*97.)-.5)*.006;
+  gl_FragColor = vec4(col,1.)*(uLayer>.5?mask:1.);
+}`;
+
+let glOK = !document.documentElement.classList.contains('no-gl'), backR, frontR, sceneB, sceneF, cam;
+try{
+  if(!glOK) throw 0;
+  const mk = (c,a) => new THREE.WebGLRenderer({canvas:c, alpha:a, antialias:false, premultipliedAlpha:true, powerPreference:'high-performance'});
+  backR = mk($('#glBack'), false); frontR = mk($('#glFront'), true);
+  [backR,frontR].forEach(r=>{ r.outputColorSpace = THREE.LinearSRGBColorSpace; r.setClearColor(0x000000,0); });
+  cam = new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+  const geo = new THREE.PlaneGeometry(2,2);
+  const mB = new THREE.ShaderMaterial({vertexShader:vert, fragmentShader:frag, uniforms:{...U, uLayer:{value:0}}, depthTest:false, depthWrite:false});
+  const mF = new THREE.ShaderMaterial({vertexShader:vert, fragmentShader:frag, uniforms:{...U, uLayer:{value:1}}, depthTest:false, depthWrite:false, transparent:true, premultipliedAlpha:true, blending:THREE.NoBlending});
+  sceneB = new THREE.Scene(); sceneB.add(new THREE.Mesh(geo,mB));
+  sceneF = new THREE.Scene(); sceneF.add(new THREE.Mesh(geo,mF));
+}catch(e){ glOK=false; document.documentElement.classList.add('no-gl'); }
+
+const DPR = Math.min(devicePixelRatio||1, 1.5);
+const rect = {x:0,y:0,w:1,h:1}, view = {w:1,h:1};
+function layout(){
+  const W = hero.clientWidth, H = hero.clientHeight; view.w=W; view.h=H;
+  if(PHONE()){ rect.w = W*1.6; rect.h = rect.w/IMG_AR; rect.x = W*.5 - HUB[0]*rect.w; rect.y = H*.44 - rect.h*.5; }
+  else{ rect.w=Math.min(W*.904, H*1.76); rect.h=rect.w/IMG_AR; rect.x=W*.53-0.5472*rect.w; rect.y=H*.95-0.7671*rect.h; }  /* plinth framed where Umbel's sits: ~71% of the width, front edge just off the bottom */
+  fx.width = W*DPR; fx.height = H*DPR;
+  if(!glOK) return;
+  [backR,frontR].forEach(r=>{ r.setPixelRatio(DPR); r.setSize(W,H,false); });
+  U.uRes.value.set(W*DPR,H*DPR); U.uRect.value.set(rect.x*DPR,rect.y*DPR,rect.w*DPR,rect.h*DPR);
+}
+
+/* CPU copy of the data pass for anchoring widgets and the dome */
+let dep=null, dW=0, dH=0;
+const depthAt = (u,v) => { if(!dep) return .5; const x=clamp(Math.round(u*(dW-1)),0,dW-1), y=clamp(Math.round(v*(dH-1)),0,dH-1); return dep[(y*dW+x)*4]/255; };
+
+/* ── loader with real milestones ── */
+const prog = {want:0, shown:0, done:false, t0:performance.now()};
+const marks = {fonts:0, base:0, lit:0, data:0, compiled:0};
+const mark = k => { marks[k]=1; prog.want = Object.values(marks).reduce((a,b)=>a+b,0)/Object.keys(marks).length; };
+document.fonts.ready.then(()=>mark('fonts'));
+const TL = new THREE.TextureLoader();
+const loadTex = (url,k) => new Promise(res=>TL.load(url, t=>{ t.flipY=false; t.colorSpace=THREE.NoColorSpace; t.generateMipmaps=true; t.minFilter=THREE.LinearMipmapLinearFilter; t.magFilter=THREE.LinearFilter; t.anisotropy=4; mark(k); res(t); }, undefined, ()=>{ mark(k); res(null); }));
+Promise.all([loadTex('assets/plate-base.webp','base'), loadTex('assets/plate-lit.webp','lit'), loadTex('assets/plate-data.png','data')]).then(async ([b,l,d])=>{
+  U.tBase.value=b; U.tLit.value=l; U.tData.value=d;
+  if(d && d.image){ const c=document.createElement('canvas'); dW=256; dH=168; c.width=dW; c.height=dH; const x=c.getContext('2d',{willReadFrequently:true}); x.drawImage(d.image,0,0,dW,dH); dep=x.getImageData(0,0,dW,dH).data; }
+  if(glOK){ layout(); try{ [b,l,d].forEach(t=>t&&(backR.initTexture(t),frontR.initTexture(t))); await Promise.all([backR.compileAsync(sceneB,cam), frontR.compileAsync(sceneF,cam)]); }catch(e){} backR.render(sceneB,cam); frontR.render(sceneF,cam); }
+  mark('compiled');
+});
+let loaderGone=false;
+function loaderTick(dt){
+  const el = performance.now()-prog.t0;
+  const target = Math.max(Math.min(.18, el/2400*.18), prog.want*.92 + (prog.want>=1?.08:0));
+  prog.shown = Math.min(target, prog.shown + .62*dt); const s = prog.shown;
+  $('#pctN').textContent = Math.round(s*100); $('#pctBar').style.transform = `scaleX(${s})`;
+  LM.paths.forEach((p,i)=>{ const f=clamp(s*5-i,0,1); p.style.strokeDashoffset = p.getTotalLength()*(1-f); });
+  LM.dot.style.transform = `scale(${clamp(s*5-4,0,1)})`;
+  if(!prog.done && ((s>=.999 && el>1800) || el>9000)){ prog.done=true; setTimeout(leave,260); }
+}
+function leave(){
+  if(loaderGone) return; loaderGone=true; window.__booted=true;
+  const L=$('#loader'); reveal();
+  gsap.to(L,{yPercent:-100, duration:1.1, ease:'power3.inOut', onComplete:()=>L.remove()});
+}
+
+/* ── widgets ── */
+class Spring{ constructor(v=0,k=130,c=30){ this.x=v; this.v=0; this.t=v; this.k=k; this.c=c; } step(dt){ const n=Math.min(64,Math.ceil(dt*1000)), h=dt/n; for(let i=0;i<n;i++){ const a=-this.k*(this.x-this.t)-this.c*this.v; this.v+=a*h; this.x+=this.v*h; } return this.x; } }
+const wgEls = $$('.wg'), wgS = wgEls.map(()=>new Spring()), wgA = wgEls.map(w=>[+w.dataset.u, +w.dataset.v]);
+let wgGeo = [];
+const wgLayout = () => wgEls.map(w=>{ const card=$('.card-g',w); const rem=parseFloat(getComputedStyle(document.documentElement).fontSize); const [ox,oy]=(PHONE()?w.dataset.op:w.dataset.o).split(',').map(Number); const dx=ox*rem, dy=oy*rem; card.style.left=dx+'px'; card.style.top=dy+'px'; return {dx,dy,cw:card.offsetWidth,ch:card.offsetHeight}; });
+const nearest = (a,s) => Math.abs(a)<Math.abs(a+s)?a:a+s;
+
+/* helpdesk log — entries as shown on Nimble's IT Support page */
+const LOG = [['09:02','Teams','New starter: account created, approved'],['09:41','Teams','Shared mailbox access added, approved'],['11:15','Auto-fix','Outlook not responding: resolved'],['13:28','Auto-fix','Browser crash: resolved'],['16:05','Teams','Leaver offboarded, approved']];
+let logI = 0; const logEl = $('#log');
+const esc = s => s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function pushLog(anim){
+  const [t,src,tx] = LOG[logI++ % LOG.length];
+  const li = document.createElement('li');
+  li.innerHTML = `<span class="t">${esc(t)}</span><span class="src${src==='Auto-fix'?' fix':''}">${esc(src)}</span><span class="tx">${esc(tx)}</span><span class="ok">✓</span>`;
+  logEl.prepend(li);
+  if(anim && !RM) gsap.fromTo(li,{opacity:0,y:-10,filter:'blur(6px)'},{opacity:1,y:0,filter:'blur(0px)',duration:.8,ease:EASE});
+  while(logEl.children.length>3) logEl.lastElementChild.remove();
+}
+pushLog(false); pushLog(false); pushLog(false);
+
+/* security: eight layers light up one by one */
+const SEG = $('#secSegs'), C = 2*Math.PI*27, gap = 3.2;
+for(let i=0;i<8;i++){ const c=document.createElementNS('http://www.w3.org/2000/svg','circle'); c.setAttribute('cx',32); c.setAttribute('cy',32); c.setAttribute('r',27); c.setAttribute('fill','none'); c.setAttribute('stroke','var(--accent)'); c.setAttribute('stroke-width',4); c.setAttribute('stroke-linecap','round'); c.setAttribute('stroke-dasharray',`${C/8-gap} ${C}`); c.setAttribute('transform',`rotate(${-90+i*45+gap*2} 32 32)`); c.style.opacity=0; SEG.appendChild(c); }
+
+/* automation sparkline */
+const spark = (()=>{ let s=7, y=24; const r=()=>{ s=(s*16807)%2147483647; return s/2147483647; }; const pts=[]; for(let i=0;i<=40;i++){ y=clamp(y+(r()-.58)*6,4,32); pts.push([i*5,y]); } return pts; })();
+const drawSpark = () => { const d = spark.map(([x,y],i)=>(i?'L':'M')+x+' '+y.toFixed(1)).join(' '); $('#spk').setAttribute('d',d); $('#spkF').setAttribute('d',d+' L200 36 L0 36Z'); };
+drawSpark();
+
+/* ── entrance ── */
+let booted=false;
+function reveal(){
+  const tl = gsap.timeline();
+  gsap.set('#nav > *',{opacity:0,y:-14});
+  tl.to('#nav > *',{opacity:1,y:0,duration:1.1,ease:EASE,stagger:.09},.2);
+  tl.to(U.uZoom,{value:1,duration:2.6,ease:'power3.out'},0);
+  tl.to(U.uBoot,{value:1,duration:2.8,ease:'power2.inOut',onComplete:()=>{ booted=true; $('#hudNet').textContent='live · 24/7'; }},.7);
+  heroLetters.forEach((ls,i)=>tl.fromTo(ls,{opacity:0,y:'.42em',filter:'blur(12px)'},{opacity:1,y:0,filter:'blur(0px)',duration:1.25,ease:EASE,stagger:.03},.55+i*.16));
+  tl.fromTo('[data-in="eb"]',{opacity:0,x:-16,filter:'blur(8px)'},{opacity:1,x:0,filter:'blur(0px)',duration:1.1,ease:EASE},.45);
+  tl.fromTo('[data-in="lead"]',{opacity:0,y:18,filter:'blur(10px)'},{opacity:1,y:0,filter:'blur(0px)',duration:1.1,ease:EASE},1.35);
+  tl.fromTo('[data-in="cta"]',{opacity:0,x:-24},{opacity:1,x:0,duration:1.1,ease:EASE},1.7);
+  tl.fromTo('[data-in="hud"] .row',{opacity:0,x:18},{opacity:1,x:0,duration:1,ease:EASE,stagger:.07},1.55);
+  wgEls.forEach((w,i)=>tl.call(()=>{ wgS[i].t=1; },null,1.6+i*.22));
+  $$('#secSegs circle').forEach((c,i)=>tl.to(c,{opacity:1,duration:.35,ease:'power2.out',onStart:()=>{ $('#secN').textContent=i+1; }},2.1+i*.16));
+  tl.to({v:0},{v:260,duration:2.2,ease:EASE,onUpdate(){ $('#hrsN').textContent=Math.round(this.targets()[0].v); }},2.0);
+  if(RM) tl.progress(1);
+}
+gsap.set(['[data-in]:not([data-in="hud"])','[data-in="hud"] .row','#hl .l'],{opacity:0});
+
+/* ── pointer ── */
+const ptr = {x:0,y:0,has:false,u:.5,v:.5,lu:0,lv:0,pace:0};
+const t1={x:0,y:0}, t2={x:0,y:0};
+const trail = Array.from({length:14},()=>({u:0,v:0,w:0})); let tH=0;
+const toImg = (cx,cy) => { const r=hero.getBoundingClientRect(); const u=(cx-r.left-rect.x)/rect.w, v=(cy-r.top-rect.y)/rect.h; const z=U.uZoom.value; return [HUB[0]+(u-HUB[0])/z, HUB[1]+(v-HUB[1])/z]; };
+hero.addEventListener('pointermove', e=>{
+  const r=hero.getBoundingClientRect(); const nx=((e.clientX-r.left)/r.width)*2-1, ny=((e.clientY-r.top)/r.height)*2-1;
+  const [u,v]=toImg(e.clientX,e.clientY);
+  if(!ptr.has){ ptr.has=true; t1.x=t2.x=Math.tanh(1.6*nx)/Math.tanh(1.6); t1.y=t2.y=Math.tanh(1.6*ny)/Math.tanh(1.6); ptr.lu=u; ptr.lv=v; }
+  ptr.x=nx; ptr.y=ny; ptr.u=u; ptr.v=v;
+});
+const rips = Array.from({length:4},()=>({u:0,v:0,t:0,w:0})); let rI=0;
+hero.addEventListener('pointerdown', e=>{
+  if(e.target.closest('a,button')) return;
+  const [u,v]=toImg(e.clientX,e.clientY); const R=rips[rI++%4]; R.u=u; R.v=v; R.t=0; R.w=1;
+  wgS.forEach(s=>{ s.v+=1.6; });
+});
+
+/* ── security dome + blocked threats (coral), drawn over the plate ── */
+const fx = $('#fx'), fxc = fx.getContext('2d');
+const DOME = {u:.558, v:.60, ru:.40, rv:.40};   // dome footprint on the plate, in plate units
+const threats = []; let nextThreat = 3.2;
+const plateToScreen = (u,v,d) => { const z=U.uZoom.value; const TX=U.uTilt.value.x, TY=U.uTilt.value.y; const su=HUB[0]+(u-HUB[0])*z+TX*.018*(d-.5), sv=HUB[1]+(v-HUB[1])*z+TY*.018*(d-.5); return [rect.x+su*rect.w, rect.y+sv*rect.h]; };
+function spawnThreat(){
+  const a = Math.PI*(1.05+Math.random()*.9);              // arrive from the open left / upper side
+  threats.push({a, t:0, hit:false, ht:0});
+}
+function drawFx(dt, domeOn){
+  const c=fxc, W=fx.width, H=fx.height; c.setTransform(DPR,0,0,DPR,0,0); c.clearRect(0,0,W,H);
+  if(domeOn<=0) return;
+  const [cx,cy] = plateToScreen(DOME.u, DOME.v, .55); const z=U.uZoom.value;
+  const rx = DOME.ru*rect.w*z, ry = DOME.rv*rect.h*z;
+  // dome: a faint shell, brighter rim
+  c.save(); c.globalAlpha = domeOn;
+  const g = c.createRadialGradient(cx,cy,ry*.2,cx,cy,Math.max(rx,ry));
+  g.addColorStop(0,'rgba(110,151,255,0)'); g.addColorStop(.86,'rgba(110,151,255,.04)'); g.addColorStop(1,'rgba(110,151,255,.12)');
+  c.fillStyle=g; c.beginPath(); c.ellipse(cx,cy,rx,ry,0,Math.PI,0); c.ellipse(cx,cy,rx,ry*.32,0,0,Math.PI,false); c.fill();
+  c.lineWidth=1; c.strokeStyle='rgba(37,86,224,.28)'; c.setLineDash([2,5]);
+  c.beginPath(); c.ellipse(cx,cy,rx,ry,0,Math.PI,0); c.stroke(); c.setLineDash([]);
+  // threats
+  threats.forEach(T=>{
+    T.t += dt;
+    const ex = cx + Math.cos(T.a)*rx, ey = cy + Math.sin(T.a)*ry;       // impact point on the shell
+    const sx = cx + Math.cos(T.a)*rx*2.2, sy = cy + Math.sin(T.a)*ry*1.9; // start, outside
+    if(!T.hit){
+      const k = clamp(T.t/1.4,0,1), e = k*k;
+      const x = sx+(ex-sx)*e, y = sy+(ey-sy)*e;
+      c.fillStyle='rgba(255,107,74,.9)'; c.beginPath(); c.arc(x,y,3,0,7); c.fill();
+      c.strokeStyle='rgba(255,107,74,.35)'; c.lineWidth=1.2; c.beginPath(); c.moveTo(sx+(ex-sx)*Math.max(0,e-.25), sy+(ey-sy)*Math.max(0,e-.25)); c.lineTo(x,y); c.stroke();
+      if(k>=1){ T.hit=true; T.ht=0; }
+    } else {
+      T.ht += dt; const k = clamp(T.ht/.9,0,1);
+      c.strokeStyle=`rgba(255,107,74,${(1-k)*.9})`; c.lineWidth=1.5;
+      c.beginPath(); c.ellipse(cx,cy,rx,ry,0,T.a-.22-k*.2,T.a+.22+k*.2); c.stroke();
+      c.beginPath(); c.arc(ex,ey,4+k*16,0,7); c.stroke();
+    }
+  });
+  for(let i=threats.length-1;i>=0;i--) if(threats[i].hit && threats[i].ht>.9) threats.splice(i,1);
+  c.restore();
+}
+
+/* ═════════ ONE TICKER ═════════ */
+let last=performance.now(), time=0, domeOn=0, logT=0;
+gsap.ticker.add(()=>{
+  const now=performance.now(), dt=Math.min((now-last)/1000,.064); last=now; time+=dt;
+  if(!loaderGone) loaderTick(dt);
+  const tx = ptr.has ? Math.tanh(1.6*ptr.x)/Math.tanh(1.6) : 0, ty = ptr.has ? Math.tanh(1.6*ptr.y)/Math.tanh(1.6) : 0;
+  const k = 1-Math.exp(-dt*7);
+  t1.x+=(tx-t1.x)*k; t1.y+=(ty-t1.y)*k; t2.x+=(t1.x-t2.x)*k; t2.y+=(t1.y-t2.y)*k;
+  const bx=Math.sin(time*.21)*.06, by=Math.sin(time*.17+1.3)*.04;
+  const TX = RM?0:t2.x+bx, TY = RM?0:t2.y+by;
+  U.uTilt.value.set(TX,TY); U.uPtr.value.set(t2.x,t2.y); U.uTime.value = RM?4:time;
+  const du=ptr.u-ptr.lu, dv=ptr.v-ptr.lv, sp=Math.hypot(du,dv);
+  ptr.pace += (Math.min(sp/dt/.9,1)-ptr.pace)*(1-Math.exp(-dt*(sp>1e-4?11:5)));
+  if(sp>.006 && ptr.has){ const t=trail[tH++%14]; t.u=ptr.u; t.v=ptr.v; t.w=.45+ptr.pace*.6; ptr.lu=ptr.u; ptr.lv=ptr.v; }
+  trail.forEach((t,i)=>{ t.w*=Math.exp(-dt/1.1); U.uTrail.value[i].set(t.u,t.v,t.w); });
+  rips.forEach((R,i)=>{ if(R.w>0){ R.t+=dt; if(R.t>1.8) R.w=0; } U.uRip.value[i].set(R.u,R.v,R.t,R.w); });
+  if(glOK && U.tData.value){ backR.render(sceneB,cam); frontR.render(sceneF,cam); }
+  // dome + threats
+  domeOn += ((booted?1:0)-domeOn)*(1-Math.exp(-dt*2));
+  if(booted && !RM){ nextThreat-=dt; if(nextThreat<=0){ spawnThreat(); nextThreat = 3.5+Math.random()*3.5; } }
+  drawFx(dt, RM ? (booted?1:0) : domeOn);
+  // widgets ride the plate
+  const z = U.uZoom.value;
+  wgEls.forEach((w,i)=>{
+    const [u,v]=wgA[i]; const d=depthAt(u,v);
+    const su=HUB[0]+(u-HUB[0])*z+TX*.018*(d-.5), sv=HUB[1]+(v-HUB[1])*z+TY*.018*(d-.5);
+    const X=rect.x+su*rect.w, Y=rect.y+sv*rect.h;
+    const s=wgS[i].step(dt), g=wgGeo[i]; if(!g) return;
+    const card=w.children[3], jx=TX*-10, jy=(1-s)*18+TY*-8;
+    const cx=X+g.dx+jx, cy=Y+g.dy+jy;
+    const sx=clamp(cx,12,view.w-12-g.cw)-cx, sy=clamp(cy,76,view.h-12-g.ch)-cy;
+    const lx=nearest(g.dx+sx,g.cw), ly=nearest(g.dy+sy,g.ch);
+    w.style.transform=`translate3d(${X}px,${Y}px,0)`; w.style.opacity=clamp(s,0,1);
+    card.style.transform=`translate3d(${jx+sx}px,${jy+sy}px,0) scale(${.94+.06*clamp(s,0,1.2)})`;
+    card.style.filter = s<.98 ? `blur(${(1-clamp(s,0,1))*10}px)` : '';
+    w.children[2].style.width=Math.hypot(lx,ly)+'px';
+    w.children[2].style.transform=`rotate(${Math.atan2(ly,lx)}rad) scaleX(${clamp(s,0,1)})`;
+    const ph=(time*.6+i*.33)%1; w.children[0].style.transform=`scale(${1+ph*3})`; w.children[0].style.opacity=1-ph;
+  });
+  // live readouts
+  if(booted && !RM){
+    logT+=dt; if(logT>3.2){ logT=0; pushLog(true); }
+  }
+});
+gsap.ticker.lagSmoothing(0);
+function onResize(){ layout(); wgGeo=wgLayout(); }
+addEventListener('resize',onResize); onResize(); document.fonts.ready.then(onResize);
+window.__booted = true;
+</script>
+</body>
+</html>
